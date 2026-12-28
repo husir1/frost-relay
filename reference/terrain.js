@@ -373,4 +373,3 @@
   }
   window.SnowMap=Object.freeze({draw});
 })();
-
