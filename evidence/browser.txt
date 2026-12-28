@@ -1,0 +1,11 @@
+> py -3.10 -u tests/browser.py --capture
+OS kernel Windows 10.0.26300 AMD64
+Chrome 159.0.8154.113 headless; Python 3.10.11 Playwright 1.65.3
+Offline contexts; no linked network assets; real time; each case starts in a fresh browser context.
+PASS starter 1366x850 1 A 2 B: 2 records; reset: 0 errors=0 external=0
+PASS landscape 844x390 follow@57 group follow and reset errors=0 external=0
+PASS withdraw 1366x850 follow@57 withdraw@120 lost tick 207 HP 0 step +/-1, replay final state equal, fresh reset errors=0 external=0
+PASS phone 390x844 follow@57 win tick 285 HP 92 step +/-1, replay final state equal, fresh reset errors=0 external=0
+PASS win 1366x850 follow@57 win tick 285 HP 92 step +/-1, replay final state equal, fresh reset errors=0 external=0
+PASS idle 1366x850 timeout tick 750 HP 100 step +/-1, replay final state equal, fresh reset errors=0 external=0
+exit code 0

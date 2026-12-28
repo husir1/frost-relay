@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091722">
+  <title>雪线中继 · Frost Relay</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./engine.js"></script>
+  <script defer src="./terrain.js"></script>
+  <script defer src="./ui.js"></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="tower" viewBox="0 0 24 24">
+        <path d="M7 21 12 8l5 13M9 17h6M7 21h10M7 4a6 6 0 0 0 0 8M17 4a6 6 0 0 1 0 8M4 1a10 10 0 0 0 0 14M20 1a10 10 0 0 1 0 14"/>
+        <circle cx="12" cy="8" r="1.5"/>
+      </symbol>
+      <symbol id="van" viewBox="0 0 24 24"><path d="M4 17H2V5h12v12H8M14 9h4l4 4v4h-2M14 17h2M7 9h2M8 8v2"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></symbol>
+      <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 5v6q0 6 9 11 9-5 9-11V5ZM12 8v7M8.5 11.5h7"/></symbol>
+      <symbol id="revert" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+      <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M10 1h4M12 5V1M18 7l2-2M12 8v5l3 2"/></symbol>
+      <symbol id="gale" viewBox="0 0 24 24"><path d="M2 8h12a3 3 0 1 0-3-3M2 12h18a2.5 2.5 0 1 0-2.5-2.5M5 16h9a3 3 0 1 1-3 3"/></symbol>
+      <symbol id="queue" viewBox="0 0 24 24"><path d="M10 5H5v5M5 5l7 7v7M15 5h6M18 2v6"/><circle cx="12" cy="20" r="2"/></symbol>
+      <symbol id="stop-mark" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+      <symbol id="go" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" fill="currentColor"/></symbol>
+      <symbol id="hold" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></symbol>
+    </defs>
+  </svg>
+
+  <main>
+    <header>
+      <div class="identity">
+        <svg id="insignia" viewBox="0 0 54 54" aria-hidden="true">
+          <path d="M3 40 25 4l10 16 5-7 12 22H43l-4-8-5 7-9-15-12 21Z" fill="currentColor"/>
+          <path d="m16 40 9-14 8 14Zm-9 4h39l-5 5H12Z" fill="#ebfaff"/>
+        </svg>
+        <div><h1>雪线中继</h1><span class="serial">FROST RELAY</span></div>
+      </div>
+      <div class="readout" id="integrity">
+        <div><svg><use href="#van"/></svg>车队生命</div>
+        <strong id="hp">100</strong><div class="meter"><i id="life"></i></div>
+      </div>
+      <div class="readout">
+        <div><svg><use href="#shield"/></svg>掩护车辆</div>
+        <strong id="guards">0</strong><small>/ 2</small>
+      </div>
+      <div class="readout" id="timebox">
+        <div><svg><use href="#clock"/></svg>剩余时间</div>
+        <strong id="timer">01:15</strong>
+      </div>
+      <button id="help" aria-label="操作说明" title="操作说明">?</button>
+    </header>
+
+    <section class="objective" aria-label="当前目标">
+      <span id="phase">待部署</span>
+      <strong id="goal">分头点亮双塔</strong>
+      <span id="hint">选车后点北塔或南塔，连续驻留 3 秒。</span>
+      <code id="step">T+000</code>
+    </section>
+
+    <div class="deck">
+      <section class="plot" aria-label="战术地图">
+        <div class="screen">
+          <canvas id="field" width="2000" height="1100" tabindex="0" aria-label="雪谷地图。点车选中，点空地派遣。方向键移动光标，回车下令。"></canvas>
+          <div id="ending" hidden>
+            <div>
+              <span class="serial" id="endingLabel"></span>
+              <h2 id="result"></h2>
+              <p id="reason"></p>
+              <div class="choices">
+                <button id="replay">行动回放</button>
+                <button id="again" class="primary"><svg><use href="#revert"/></svg>重新部署</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="forecast">
+          <svg><use href="#gale"/></svg><b>暴雪西 → 东</b>
+          <span id="weather"></span>
+          <code id="coordinates">20 × 11</code>
+        </div>
+      </section>
+
+      <aside id="orders" aria-label="调度台">
+        <div class="legend">
+          <b>救援调度</b><span class="serial">DISPATCH</span>
+        </div>
+        <div class="duo" id="roster">
+          <button id="u0" class="unit" aria-pressed="true">
+            <span><kbd>1</kbd>松鸦</span>
+            <small id="s0"></small>
+          </button>
+          <button id="u1" class="unit" aria-pressed="false">
+            <span><kbd>2</kbd>赤狐</span>
+            <small id="s1"></small>
+          </button>
+        </div>
+        <button id="group" aria-pressed="false"><kbd>3</kbd>双车编队</button>
+        <div class="legend action-label">
+          <b>派往中继塔</b><span id="towers">0 / 2 已上线</span>
+        </div>
+        <div class="duo">
+          <button id="north" class="tower">
+            <span><svg><use href="#tower"/></svg>北塔<kbd>A</kbd></span>
+            <small id="t0"></small><i id="bar0"></i>
+          </button>
+          <button id="south" class="tower">
+            <span><svg><use href="#tower"/></svg>南塔<kbd>B</kbd></span>
+            <small id="t1"></small><i id="bar1"></i>
+          </button>
+        </div>
+        <button id="escort"><svg><use href="#shield"/></svg>跟随车队<kbd>F</kbd></button>
+        <div class="duo minor">
+          <button id="append" aria-pressed="false"><svg><use href="#queue"/></svg><span>追加路径</span></button>
+          <button id="stop"><svg><use href="#stop-mark"/></svg>原地待命</button>
+        </div>
+        <div class="system">
+          <button id="pause" class="primary"><svg><use href="#go"/></svg><span>开始行动</span><kbd>空格</kbd></button>
+          <button id="reset" title="重开 (R)" aria-label="重开"><svg><use href="#revert"/></svg></button>
+        </div>
+      </aside>
+
+      <aside id="review" hidden aria-label="行动回放">
+        <div class="legend"><b>行动回放</b><span class="serial">REPLAY</span></div>
+        <dl>
+          <div><dt>松鸦</dt><dd id="loc0"></dd></div>
+          <div><dt>赤狐</dt><dd id="loc1"></dd></div>
+          <div><dt>车队</dt><dd id="truck"></dd></div>
+          <div><dt>两塔驻留</dt><dd id="holds"></dd></div>
+          <div><dt>掩护半径</dt><dd id="radius"></dd></div>
+        </dl>
+        <label for="seek" id="position"></label>
+        <input type="range" id="seek" min="0" step="1" value="0" aria-label="回放步数">
+        <div class="transport">
+          <button id="prev" aria-label="上一步">−1</button>
+          <button id="play" class="primary">播放</button>
+          <button id="next" aria-label="下一步">+1</button>
+        </div>
+        <button id="back">返回战报</button>
+      </aside>
+    </div>
+    <footer>
+      <span class="signal"></span>
+      <span id="log" role="status" aria-live="polite"></span>
+      <span id="guidance">点地图布令 · 按 Shift 追加 · 空格暂停</span>
+    </footer>
+  </main>
+
+  <dialog id="guide">
+    <div class="legend"><b>行动手册</b><span class="serial">FIELD GUIDE</span></div>
+    <h2>先点亮双塔，再接应车队</h2>
+    <p>按 <kbd>1</kbd> <kbd>A</kbd> 派松鸦去北塔，按 <kbd>2</kbd> <kbd>B</kbd> 派赤狐去南塔。也可在调度台依次点车和塔。两车布令后点「开始行动」。</p>
+    <p>每座塔需连续驻留 3 秒，中途离开会清零。上线后永久保持。双塔上线，车队自动向东出发。</p>
+    <p>按 <kbd>3</kbd> <kbd>F</kbd> 让两车跟随，车队进入掩护圈内可减伤。也可只派一车护送，让另一车提前到危区接应。注意暴雪封路会改变路线。</p>
+    <p>圆圈半径 2.5 格。发车后每秒结算一次，红色斜纹区内，无掩护损失 11 点，单车掩护损失 4 点，双车掩护不受损。其他区域仅无掩护时损失 2 点。黄色三角是封路预告，红叉处禁止通行。</p>
+    <p>点空地派遣。按住 <kbd>Shift</kbd> 或开启「追加路径」可依次安排多个路点。按 <kbd>X</kbd> 让所选车辆待命。方向键移光标，回车下令。</p>
+    <p>按空格暂停布令或继续。按 <kbd>R</kbd> 重开。结局后可回放，左右键逐步查看，空格切换播放。</p>
+    <button id="dismiss" class="primary">返回指挥台</button>
+  </dialog>
+  <noscript>请在本地浏览器中启用 JavaScript。</noscript>
+</body>
+</html>

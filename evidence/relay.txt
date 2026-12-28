@@ -1,0 +1,8 @@
+> node tests/inspect.cjs relay 60 61 181
+{"tick":60,"seed":73,"units":[{"id":0,"x":7,"y":2,"wait":0,"follow":false,"guarding":false},{"id":1,"x":7,"y":8,"wait":0,"follow":false,"guarding":false}],"towers":[30,29],"truck":{"x":1,"y":5,"hp":100,"departures":0},"guards":0,"radius":2.5,"closed":[],"result":null}
+{"tick":61,"seed":73,"units":[{"id":0,"x":7,"y":2,"wait":0,"follow":false,"guarding":false},{"id":1,"x":7,"y":8,"wait":0,"follow":false,"guarding":false}],"towers":[30,30],"truck":{"x":1,"y":5,"hp":100,"departures":1},"guards":0,"radius":2.5,"closed":[],"result":null}
+{"tick":181,"seed":73,"units":[{"id":0,"x":7,"y":2,"wait":0,"follow":false,"guarding":false},{"id":1,"x":7,"y":8,"wait":0,"follow":false,"guarding":false}],"towers":[30,30],"truck":{"x":10,"y":4,"hp":13,"departures":1},"guards":0,"radius":2.5,"closed":[{"x":10,"y":5}],"result":null}
+> node tests/inspect.cjs interrupt 60 61 181
+{"tick":60,"seed":73,"units":[{"id":0,"x":7,"y":2,"wait":0,"follow":false,"guarding":false},{"id":1,"x":7,"y":7,"wait":0,"follow":false,"guarding":false}],"towers":[30,0],"truck":{"x":1,"y":5,"hp":100,"departures":0},"guards":0,"radius":2.5,"closed":[],"result":null}
+{"tick":61,"seed":73,"units":[{"id":0,"x":7,"y":2,"wait":0,"follow":false,"guarding":false},{"id":1,"x":7,"y":7,"wait":0,"follow":false,"guarding":false}],"towers":[30,0],"truck":{"x":1,"y":5,"hp":100,"departures":0},"guards":0,"radius":2.5,"closed":[],"result":null}
+{"tick":181,"seed":73,"units":[{"id":0,"x":7,"y":2,"wait":0,"follow":false,"guarding":false},{"id":1,"x":7,"y":7,"wait":0,"follow":false,"guarding":false}],"towers":[30,0],"truck":{"x":1,"y":5,"hp":100,"departures":0},"guards":0,"radius":2.5,"closed":[{"x":10,"y":5}],"result":null}

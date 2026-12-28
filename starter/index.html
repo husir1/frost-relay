@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>雪线中继 · 起始工程</title>
+  <style>
+    :root{--ink:#17374a;--pale:#e5eff0;--edge:#bdced2;--blue:#085f65;--orange:#954809}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f2f5f1;color:var(--ink);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+    main{max-width:1210px;margin:auto;padding:clamp(12px,2.6vw,34px)}
+    header,.row,figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    header{border-bottom:2px solid;padding-bottom:14px}
+    h1{font-size:clamp(22px,3.3vw,32px);margin:0;letter-spacing:2px;line-height:1.15}
+    .code,kbd,output{font:600 13px Consolas,monospace;letter-spacing:1px}
+    .code{display:block;font-size:11px;letter-spacing:2px;color:var(--blue);margin-bottom:6px}
+    .tag{color:white;background:var(--ink);border-radius:5px;padding:4px 11px;font-weight:600;font-size:13px}
+    .intro{margin:14px 0;font-size:14px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px;align-items:start}
+    figure{margin:0;min-width:0}
+    .bar{background:var(--ink);color:white;border-radius:9px 9px 0 0;padding:9px 13px;font-size:13px}
+    canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation;outline-offset:3px}
+    figcaption{flex-wrap:wrap;padding:10px 2px;font-size:13px;gap:4px 12px}
+    .legend{display:flex;gap:14px;flex-wrap:wrap}
+    .legend span::before{content:"";display:inline-block;vertical-align:middle;margin-right:5px;height:10px;width:10px;background:var(--swatch);border-radius:2px}
+    aside{padding:16px;background:#fff;border:1px solid var(--edge);border-radius:9px}
+    h2{font-size:16px;margin:0}
+    button{font:inherit;font-size:14px;line-height:1.25;min-height:44px;padding:7px 4px;cursor:pointer;border:1px solid var(--edge);border-radius:6px;background:white;color:inherit;touch-action:manipulation}
+    button:hover{background:var(--pale)}
+    button:focus-visible,canvas:focus-visible{outline:3px solid #ab4d01;outline-offset:2px}
+    button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:white}
+    #u0[aria-pressed="true"]{background:var(--blue)}
+    #u1[aria-pressed="true"]{background:var(--orange)}
+    .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+    .units{grid-template-columns:repeat(3,minmax(0,1fr))}
+    output{font-size:13px}
+    p#feedback{color:var(--blue);font-size:14px;margin:12px 0 6px;min-height:23px}
+    details{font-size:13px}
+    summary{cursor:pointer;color:var(--blue);padding-block:6px}
+    pre{font:13px/1.6 Consolas,monospace;white-space:pre-wrap;word-break:break-word;margin:4px 0;background:#eef4f4;padding:8px}
+    .log{margin-top:12px;border-top:1px solid var(--edge);padding-top:10px;font-size:13px}
+    ol{list-style:none;padding:0;margin:8px 0 0}
+    li{padding:4px 0;border-bottom:1px dotted var(--edge);font-size:13px}
+    .hint{margin:0;color:#3c5667;font-size:13px}
+    footer{border-top:1px solid var(--edge);margin-top:18px;padding-top:12px;color:#475e69;font-size:13px}
+    kbd{padding:1px 4px;background:#e0e7e7;border-radius:3px}
+    @media(max-width:850px){.layout{grid-template-columns:1fr;gap:6px}aside{padding:12px}.intro{margin:10px 0}figcaption{padding:6px 0}footer{margin-top:10px}.hint{margin:0 0 8px}}
+    @media(max-width:480px){.hint{display:none}.bar,figcaption,.intro{font-size:12px}.legend{gap:7px}.bar{padding:7px 9px}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><span class="code">FROST RELAY / 00</span><h1>雪线中继</h1></div>
+      <strong class="tag">起始工程</strong>
+    </header>
+    <p class="intro">试发指令，检查选中车辆和目标格。此处只记录输入，车辆保持初始位置。请在 <code>rules.js</code> 中实现任务规则。</p>
+    <div class="layout">
+      <figure>
+        <div class="bar row"><strong>雪谷部署图　20 × 11</strong><output id="coord">X 02　Y 04</output></div>
+        <canvas id="field" width="1600" height="880" tabindex="0" aria-label="部署图。点选车辆后点目标格，或用方向键移动光标、回车确认。"></canvas>
+        <figcaption>
+          <div class="legend">
+            <span style="--swatch:#487389">雪脊</span>
+            <span style="--swatch:#d9e8d6">便道</span>
+            <span style="--swatch:#e9a06c">危区</span>
+            <span style="--swatch:#754375">中继塔</span>
+          </div>
+          <strong>风暴　西 → 东</strong>
+        </figcaption>
+        <p class="hint"><kbd>1</kbd> <kbd>2</kbd> 单选　<kbd>3</kbd> 编队　<kbd>A</kbd> <kbd>B</kbd> 派往双塔　<kbd>F</kbd> 跟随　<kbd>Shift</kbd> 追加　<kbd>空格</kbd> 暂停　<kbd>R</kbd> 重置</p>
+      </figure>
+      <aside>
+        <div class="row"><h2>输入调试</h2><span id="who">已选松鸦</span></div>
+        <div class="buttons units">
+          <button id="u0">1 松鸦</button>
+          <button id="u1">2 赤狐</button>
+          <button id="group">3 编队</button>
+        </div>
+        <div class="buttons">
+          <button id="a">A 北塔</button>
+          <button id="b">B 南塔</button>
+          <button id="escort">跟随车队</button>
+          <button id="stop">停止</button>
+          <button id="append" aria-pressed="false">追加关</button>
+          <button id="pause">模拟恢复</button>
+        </div>
+        <p id="feedback" role="status">选一台车，再点北塔或南塔。</p>
+        <details><summary>最近一次指令的字段</summary><pre id="raw">还没有指令。</pre></details>
+        <section class="log">
+          <div class="row"><strong id="count">指令记录 · 0</strong><button id="reset">重置</button></div>
+          <ol id="recent" aria-label="最近三条指令"></ol>
+        </section>
+      </aside>
+    </div>
+    <footer>先分别按 1、A、2、B，核对两条目标指令。确认按键和坐标映射后，再接入固定步长模拟与逐步回放。完整题面见 <code>brief/README.md</code>。</footer>
+  </main>
+  <script src="rules.js"></script>
+  <script src="input.js"></script>
+</body>
+</html>

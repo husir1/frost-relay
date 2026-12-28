@@ -1,0 +1,39 @@
+{
+  "relay": [
+    {"tick":0,"type":"move","ids":[0],"x":7,"y":2},
+    {"tick":4,"type":"move","ids":[1],"x":7,"y":8}
+  ],
+  "interrupt": [
+    {"tick":0,"type":"move","ids":[0],"x":7,"y":2},
+    {"tick":4,"type":"move","ids":[1],"x":7,"y":8},
+    {"tick":59,"type":"move","ids":[1],"x":7,"y":7}
+  ],
+  "convoy": [
+    {"tick":0,"type":"move","ids":[0],"x":7,"y":2},
+    {"tick":0,"type":"move","ids":[1],"x":7,"y":8},
+    {"tick":58,"type":"follow","ids":[0,1]}
+  ],
+  "advance": [
+    {"tick":0,"type":"move","ids":[0],"x":7,"y":2},
+    {"tick":0,"type":"move","ids":[1],"x":7,"y":8},
+    {"tick":58,"type":"follow","ids":[1]},
+    {"tick":58,"type":"move","ids":[0],"x":13,"y":4}
+  ],
+  "withdraw": [
+    {"tick":0,"type":"move","ids":[0],"x":7,"y":2},
+    {"tick":0,"type":"move","ids":[1],"x":7,"y":8},
+    {"tick":58,"type":"follow","ids":[0,1]},
+    {"tick":120,"type":"move","ids":[0,1],"x":1,"y":5}
+  ],
+  "idle": [],
+  "ridge": [
+    {"tick":0,"type":"move","ids":[0],"x":6,"y":5},
+    {"tick":0,"type":"move","ids":[1],"x":5,"y":5}
+  ],
+  "snowfall": [
+    {"tick":124,"type":"move","ids":[0],"x":16,"y":5}
+  ],
+  "cutoff": [
+    {"tick":132,"type":"move","ids":[0],"x":10,"y":5}
+  ]
+}

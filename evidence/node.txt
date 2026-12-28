@@ -1,0 +1,33 @@
+> node --version
+v24.24.0
+> node --test tests/replay.test.cjs
+T01 frozen 120, resumed 4 [ [ 2, 3 ], [ 2, 7 ] ]
+T02 tick 20 [ [ 6, 5 ], [ 5, 5 ] ]
+T03 tick 60/61/181 departures 0/1/1; interrupted at 60, still 0 at 181, new start 213
+T04 reroute 10 -> 12, reached [ 16, 5 ] cutoff waited at [ 4, 5 ]
+T05 convoy win 285 92
+T05 withdraw lost 207 0
+T05 idle timeout 750 100
+T07 same seed 73 advance HP 60 convoy HP 92
+T08 equal traces 286 states x 3 schedules
+T09 checked ticks 4728
+✔ T01 暂停时接收两条独立指令，但世界停止 (5.9131ms)
+✔ T02 狭口互斥，等待较久者优先，同等等待按编号 (3.7484ms)
+✔ T03 仅一塔不发车，迟到一拍与撤离对照，解锁一次 (13.8378ms)
+✔ T04 临时封路后重规划，目标被封安全等待，再次下令可离开 (9.8285ms)
+✔ T05 到达、撤防与耗尽时间，所有终局均冻结 (18.8483ms)
+✔ T06 编队目标不重叠，追加保持顺序，停车撤销，非法输入原子拒绝 (3.808ms)
+✔ T07 分队预置和双车跟随有不同代价，护送半径按欧氏距离 (9.978ms)
+✔ T08 从真实命令流逐步还原，渲染节奏不改变结果 (26.1241ms)
+✔ T09 九份脚本逐步检查障碍、重叠、相向穿越、步长与血量 (40.3245ms)
+✔ T10 停在预警格不被掩埋，离开后下一步封路 (6.6476ms)
+✔ T11 狭口对向相遇不会互换，改令后疏通 (1.5623ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.6817
+exit code 0
